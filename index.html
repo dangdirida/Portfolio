@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kim Da Eun - Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f0efeb;
+      --bg2: #e6e4de;
+      --text: #111;
+      --muted: #999;
+      --border: #d8d8d4;
+      --serif: 'DM Serif Display', Georgia, serif;
+      --sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --nav-h: 61px;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; cursor: none; }
+
+    /* ─── Cursor ─── */
+    #cursor { position: fixed; width: 8px; height: 8px; background: var(--text); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: width .2s var(--ease), height .2s var(--ease); will-change: transform; }
+    #cursor.hovering { width: 40px; height: 40px; background: transparent; border: 1px solid var(--text); mix-blend-mode: multiply; }
+    @media (hover:none) { #cursor { display:none; } body { cursor:auto; } }
+
+    /* ─── Grain ─── */
+    body::before { content:''; position:fixed; inset:0; pointer-events:none; z-index:9998; opacity:.03; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-size:128px; }
+
+    /* ─── Nav ─── */
+    nav { position:fixed; top:0; left:0; right:0; z-index:100; background:var(--bg); display:grid; grid-template-columns:1fr auto 1fr; align-items:center; padding:0 40px; height:var(--nav-h); border-bottom:1px solid var(--border); }
+    .logo { font-family:var(--serif); font-size:17px; color:var(--text); cursor:none; letter-spacing:-.01em; }
+    .nav-links { display:flex; gap:28px; list-style:none; }
+    .nav-center { justify-content:center; }
+    .nav-right { justify-content:flex-end; }
+    .nav-links a { font-size:13px; font-weight:400; color:var(--text); text-decoration:none; cursor:none; position:relative; padding-bottom:2px; letter-spacing:.01em; }
+    .nav-links a::after { content:''; position:absolute; bottom:0; left:0; width:0; height:1px; background:var(--text); transition:width .3s var(--ease); }
+    .nav-links a:hover::after { width:100%; }
+
+    main { padding-top:var(--nav-h); }
+
+    /* ─── Page transitions ─── */
+    #works, #info { animation:fadeUp .6s var(--ease) both; }
+    #works.hidden { display:none; }
+    #info { display:none; padding:80px 40px 80px 80px; }
+    #info.active { display:block; }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+
+    /* ─── Hero ─── */
+    .hero { padding:80px 40px 60px; min-height:90vh; display:flex; flex-direction:column; justify-content:space-between; position:relative; overflow:hidden; }
+    .hero-headline { font-family:var(--serif); font-size:clamp(24px,3.5vw,48px); font-weight:400; line-height:1.1; letter-spacing:-.02em; max-width:860px; }
+    .hero-headline .word { display:inline-block; opacity:0; transform:translateY(20px); animation:wordIn .7s var(--ease) both; }
+    @keyframes wordIn { to { opacity:1; transform:translateY(0); } }
+
+    /* ─── Hero project buttons ─── */
+    .hero-projects { display:flex; flex-direction:column; gap:4px; margin-top:40px; }
+    .hero-project-btn { display:inline-flex; align-items:center; gap:10px; font-family:var(--serif); font-size:clamp(28px,4vw,52px); color:var(--text); background:none; border:none; cursor:none; padding:0; text-align:left; opacity:.25; transition:opacity .25s var(--ease); letter-spacing:-.02em; }
+    .hero-project-btn:hover { opacity:1; }
+    .hero-project-btn .btn-num { font-family:var(--sans); font-size:12px; color:var(--muted); letter-spacing:.06em; margin-top:8px; }
+
+    .hero-sub { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; margin-top:auto; padding-top:40px; }
+    .hero-label { font-size:12px; font-weight:400; color:var(--muted); letter-spacing:.04em; line-height:1.6; text-transform:uppercase; }
+    .hero-avatar { width:clamp(140px,16vw,240px); flex-shrink:0; opacity:0; animation:fadeUp .8s var(--ease) .5s both; }
+    .hero-avatar video { width:100%; height:auto; display:block; border-radius:50%; }
+
+    /* ─── Project bar ─── */
+    .project-bar { position:sticky; top:var(--nav-h); z-index:50; background:var(--bg); border-top:1px solid var(--border); border-bottom:1px solid var(--border); display:grid; grid-template-columns:80px 1fr auto; gap:20px; padding:10px 40px; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:400; }
+    .project-bar span:last-child { text-align:right; }
+
+    /* ─── Project ─── */
+    .project { border-bottom:1px solid var(--border); }
+    .project-inner { display:grid; grid-template-columns:5fr 7fr; align-items:start; }
+
+    /* ─── Sticky text panel ─── */
+    .project-text { padding:64px 40px 88px; position:sticky; top:var(--nav-h); height:calc(100vh - var(--nav-h)); overflow:hidden; display:flex; flex-direction:column; justify-content:center; }
+    .project h2 { font-family:var(--serif); font-size:clamp(28px,4vw,52px); font-weight:400; letter-spacing:-.02em; line-height:1.08; margin-bottom:20px; }
+    .project-desc { font-size:15px; line-height:1.75; color:#2a2a2a; margin-bottom:10px; font-weight:300; }
+    .project-features { margin-top:24px; border-top:1px solid var(--border); }
+    .feature-row { display:grid; grid-template-columns:24px 1fr; gap:12px; padding:10px 0; border-bottom:1px solid var(--border); font-size:13px; align-items:start; }
+    .feature-num { color:var(--muted); font-size:11px; padding-top:2px; }
+    .feature-text strong { font-weight:500; display:block; margin-bottom:2px; }
+    .feature-text span { color:#555; font-size:12px; font-weight:300; }
+    .project-visit { margin-top:28px; }
+
+    /* ─── Scrolling images panel ─── */
+    .project-images { background:var(--bg2); padding:40px 32px; display:flex; flex-direction:column; gap:16px; }
+    .img-placeholder { background:#dddcda; border-radius:6px; aspect-ratio:4/3; display:flex; align-items:center; justify-content:center; color:#aaa; font-size:11px; overflow:hidden; }
+    .img-placeholder img { width:100%; height:100%; object-fit:cover; }
+    .img-placeholder-wide { aspect-ratio:16/9; background:#d4d3cf; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#aaa; font-size:11px; overflow:hidden; }
+    .img-placeholder-wide img { width:100%; height:100%; object-fit:cover; }
+    .img-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+    /* ─── Link ─── */
+    .project-link { display:inline-block; font-size:15px; color:var(--text); text-decoration:none; position:relative; padding-bottom:1px; }
+    .project-link::after { content:''; position:absolute; bottom:0; left:0; width:100%; height:1px; background:var(--text); transform-origin:right; transition:transform .3s var(--ease); }
+    .project-link:hover::after { transform:scaleX(0); }
+
+    /* ─── Info ─── */
+    .info-eyebrow { font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:48px; }
+    .info-grid { display:grid; grid-template-columns:1fr 1.1fr; gap:80px; align-items:start; }
+    .info-left h1 { font-family:var(--serif); font-size:clamp(32px,4vw,56px); font-weight:400; letter-spacing:-.02em; line-height:1.12; margin-bottom:36px; }
+    .info-photo { width:320px; max-width:100%; aspect-ratio:3/4; background:#d4d3cf; border-radius:4px; overflow:hidden; margin-bottom:24px; display:flex; align-items:center; justify-content:center; color:#bbb; font-size:13px; }
+    .info-photo img { width:100%; height:100%; object-fit:cover; }
+    .info-links { display:flex; gap:8px; font-size:13px; flex-wrap:wrap; align-items:center; }
+    .info-links a { color:var(--text); text-decoration:underline; text-underline-offset:3px; text-decoration-color:var(--border); transition:text-decoration-color .2s; }
+    .info-links a:hover { text-decoration-color:var(--text); }
+    .info-links .sep { color:var(--border); }
+    .info-right p { font-size:16px; line-height:1.75; color:#2a2a2a; margin-bottom:20px; font-weight:300; }
+    .info-divider { width:20px; border:none; border-top:1px solid var(--border); margin:28px 0; }
+
+    /* ─── Info 추가 스타일 ─── */
+    .info-about-title { font-family:var(--serif); font-size:clamp(48px,6vw,88px); font-weight:700; letter-spacing:-.03em; line-height:1; margin-bottom:52px; }
+    .info-person-name { font-size:15px; font-weight:600; letter-spacing:-.01em; padding:10px 0 0 0; margin-top:24px; }
+    .info-email { font-size:13px; color:var(--text); text-decoration:none; transition:opacity .2s; }
+    .info-email:hover { opacity:.5; }
+    .info-contact-last { border-bottom:none !important; }
+
+    /* ─── Lightbox ─── */
+    #lightbox { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:9000; align-items:center; justify-content:center; cursor:zoom-out; }
+    #lightbox.open { display:flex; }
+    #lightbox img { max-width:60vw; max-height:70vh; object-fit:contain; border-radius:4px; }
+
+    /* ─── Scroll reveal ─── */
+    .reveal { opacity:0; transform:translateY(24px); transition:opacity .7s var(--ease), transform .7s var(--ease); }
+    .reveal.visible { opacity:1; transform:none; }
+
+    /* ─── Footer ─── */
+    footer { padding:28px 40px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--muted); margin-top:auto; }
+    body { display:flex; flex-direction:column; min-height:100vh; }
+    main { flex:1; }
+
+    /* ─── Mobile ─── */
+    @media (max-width:900px) {
+      .project-inner { grid-template-columns:1fr; }
+      .project-text { position:static; height:auto; padding:40px 20px 48px; }
+      .info-grid { grid-template-columns:1fr; gap:48px; }
+    }
+    @media (max-width:768px) {
+      :root { --nav-h:52px; }
+      nav { padding:0 20px; }
+      .nav-links { gap:16px; }
+      .nav-links a { font-size:12px; }
+      .hero { padding:52px 20px 48px; min-height:80vh; }
+      .hero-sub { flex-direction:column; align-items:flex-start; gap:16px; }
+      .hero-avatar { font-size:56px; }
+      .project-bar { padding:9px 20px; grid-template-columns:60px 1fr auto; gap:12px; font-size:10px; }
+      .project-images { padding:24px 20px; }
+      #info { padding:48px 20px 64px; }
+      footer { padding:20px; flex-direction:column; gap:6px; align-items:flex-start; }
+    }
+    @media (max-width:480px) {
+      .project-bar { grid-template-columns:1fr 1fr; }
+      .project-bar span:nth-child(2) { display:none; }
+      .img-row { grid-template-columns:1fr; }
+    }
+
+    /* ─── Info 재설계 ─── */
+    .info-layout { display:grid; grid-template-columns:320px 1fr; gap:64px; align-items:start; }
+    .info-left-col { display:flex; flex-direction:column; gap:0; padding-left:96px; padding-top:40px; }
+    .info-photo { width:240px; aspect-ratio:auto; background:transparent; border-radius:0; overflow:visible; display:block; flex-shrink:0; margin-bottom:0; }
+    .info-photo video { width:100%; height:auto; display:block; }
+    .info-photo img { width:100%; height:100%; object-fit:cover; }
+    .info-contact { margin-top:0; border-top:1px solid var(--border); }
+    .info-contact-row { display:grid; grid-template-columns:72px 1fr; gap:12px; padding:9px 0; border-bottom:1px solid var(--border); font-size:13px; }
+    .info-contact-last { border-bottom:none; }
+    .info-contact-label { color:var(--muted); }
+    .info-right-col { padding-top:145px; }
+    .info-grid-4 { display:grid; grid-template-columns:repeat(2,1fr); row-gap:40px; column-gap:48px; padding-left:260px; }
+    .info-section-title { font-family:var(--sans); font-size:11px; font-weight:500; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:16px; }
+    .info-row { display:grid; grid-template-columns:36px 1fr; gap:8px; padding:8px 0; border-bottom:1px solid var(--border); font-size:13px; line-height:1.5; margin-right:160px; }
+    .info-year { color:var(--muted); font-size:12px; padding-top:1px; }
+    .info-tool-grid { display:flex; flex-direction:column; gap:0; }
+    .tool-item { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); font-size:13px; margin-right:160px; }
+    .tool-name { color:var(--text); }
+
+    @media (max-width:1024px) { .info-grid-4 { grid-template-columns:repeat(2,1fr); } }
+    @media (max-width:768px) {
+      .info-layout { grid-template-columns:1fr; gap:40px; }
+      .info-photo { width:160px; }
+    }
+    @media (max-width:480px) { .info-grid-4 { grid-template-columns:1fr; gap:28px; } }
+
+  </style>
+</head>
+<body>
+  <div id="cursor"></div>
+  <div id="lightbox" onclick="closeLightbox()"><img id="lightbox-img" src="" alt="" /></div>
+
+  <nav>
+    <span class="logo" onclick="showWorks()">Kim Da Eun</span>
+    <ul class="nav-links nav-center">
+      <li><a onclick="scrollToProject('ogq')">OGQ-Universe</a></li>
+      <li><a onclick="scrollToProject('metabook')">MetaBook</a></li>
+      <li><a onclick="scrollToProject('fanmaker')">FanMaker</a></li>
+      <li><a onclick="scrollToProject('picstore')">PicStore</a></li>
+    </ul>
+    <ul class="nav-links nav-right">
+      <li><a onclick="showInfo()">Info</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <div id="works">
+      <!-- ═══ HERO ═══ -->
+      <section class="hero">
+        <div>
+          <div class="hero-projects">
+            <button class="hero-project-btn" onclick="scrollToProject('ogq')">
+              <span class="btn-num">01</span> OGQ-Universe
+            </button>
+            <button class="hero-project-btn" onclick="scrollToProject('metabook')">
+              <span class="btn-num">02</span> MetaBook
+            </button>
+            <button class="hero-project-btn" onclick="scrollToProject('fanmaker')">
+              <span class="btn-num">03</span> FanMaker
+            </button>
+            <button class="hero-project-btn" onclick="scrollToProject('picstore')">
+              <span class="btn-num">04</span> PicStore
+            </button>
+          </div>
+        </div>
+        <div class="hero-sub">
+          <div class="hero-label">Selected Work<br />2026 – 현재</div>
+          <div class="hero-avatar">
+          <video autoplay loop muted playsinline>
+            <source src="images/미모지.MOV" type="video/quicktime" />
+            <source src="images/미모지.MOV" type="video/mp4" />
+          </video>
+        </div>
+        </div>
+      </section>
+
+      <!-- ═══ PROJECT 1: OGQ-Universe ═══ -->
+      <div class="project-bar">
+        <span>2026</span>
+        <span>PLATFORM / WEB</span>
+        <span>OGQ-Universe</span>
+      </div>
+      <section class="project reveal" id="ogq">
+        <div class="project-inner">
+          <div class="project-text">
+            <h2>OGQ-Universe</h2>
+            <p class="project-desc">OGQ마켓의 캐릭터들과 직접 대화할 수 있는 AI 기반 인터랙션 플랫폼입니다.</p>
+            <p class="project-desc">팬들은 좋아하는 캐릭터와 실시간으로 소통하고, 크리에이터의 세계관 안에서 자신만의 2차 창작물을 만들어낼 수 있습니다. 크리에이터와 팬이 함께 콘텐츠를 확장해나가는 새로운 창작 생태계를 지향합니다.</p>
+            <div class="project-features">
+              <div class="feature-row">
+                <span class="feature-num">01</span>
+                <div class="feature-text"><strong>캐릭터 대화</strong><span>AI 캐릭터와 실시간 인터랙션</span></div>
+              </div>
+              <div class="feature-row">
+                <span class="feature-num">02</span>
+                <div class="feature-text"><strong>2차 창작</strong><span>팬이 직접 만드는 창작 콘텐츠</span></div>
+              </div>
+              <div class="feature-row">
+                <span class="feature-num">03</span>
+                <div class="feature-text"><strong>크리에이터 협업</strong><span>세계관 확장 및 커뮤니티</span></div>
+              </div>
+            </div>
+            <div class="project-visit" style="margin-top:28px;">
+              <a class="project-link" href="https://ogq-universe.vercel.app/" target="_blank">ogq-universe.vercel.app ↗</a>
+            </div>
+          </div>
+          <div class="project-images">
+            <div class="img-placeholder-wide"><img src="images/1.png" alt="OGQ-Universe 1" /></div>
+            <div class="img-row">
+              <div class="img-placeholder"><img src="images/2.png" alt="OGQ-Universe 2" /></div>
+              <div class="img-placeholder"><img src="images/3.png" alt="OGQ-Universe 3" /></div>
+            </div>
+            <div class="img-row">
+              <div class="img-placeholder"><img src="images/4.png" alt="OGQ-Universe 4" /></div>
+              <div class="img-placeholder"><img src="images/5.png" alt="OGQ-Universe 5" /></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ PROJECT 2: MetaBook ═══ -->
+      <div class="project-bar">
+        <span>2026</span>
+        <span>PLATFORM / WEB</span>
+        <span>MetaBook</span>
+      </div>
+      <section class="project reveal" id="metabook">
+        <div class="project-inner">
+          <div class="project-text">
+            <h2>MetaBook</h2>
+            <p class="project-desc">김영사 X OGQ 2차 창작 플랫폼. AI 캐릭터와 대화하며 책을 읽고, 삽화 속 세계를 3D로 탐험하고, 마음에 드는 장면으로 2차 창작까지 할 수 있는 인터랙티브 독서 플랫폼입니다.</p>
+            <p class="project-desc">텍스트를 넘어 이야기 속으로 직접 걸어 들어가는 새로운 독서 경험을 제공합니다.</p>
+            <div class="project-features">
+              <div class="feature-row">
+                <span class="feature-num">01</span>
+                <div class="feature-text"><strong>대화</strong><span>책 속 인물과 대화가 가능함</span></div>
+              </div>
+              <div class="feature-row">
+                <span class="feature-num">02</span>
+                <div class="feature-text"><strong>커뮤니티</strong><span>다른 독자들과의 책 속 커뮤니티</span></div>
+              </div>
+              <div class="feature-row">
+                <span class="feature-num">03</span>
+                <div class="feature-text"><strong>월드</strong><span>책 속의 삽화, 사진 평면을 공간으로 변환</span></div>
+              </div>
+              <div class="feature-row">
+                <span class="feature-num">04</span>
+                <div class="feature-text"><strong>2차 창작</strong><span>책 기반 팬들의 2차 창작</span></div>
+              </div>
+            </div>
+            <div class="project-visit">
+              <a class="project-link" href="https://metabook-two.vercel.app" target="_blank">metabook-two.vercel.app ↗</a>
+            </div>
+          </div>
+          <div class="project-images">
+            <div class="img-placeholder-wide"><img src="images/meta1.png" alt="MetaBook 1" /></div>
+            <div class="img-row">
+              <div class="img-placeholder"><img src="images/meta2.png" alt="MetaBook 2" /></div>
+              <div class="img-placeholder"><img src="images/meta3.png" alt="MetaBook 3" /></div>
+            </div>
+            <div class="img-row">
+              <div class="img-placeholder"><img src="images/meta4.png" alt="MetaBook 4" /></div>
+              <div class="img-placeholder"><img src="images/meta5.png" alt="MetaBook 5" /></div>
+            </div>
+            <div class="img-row">
+              <div class="img-placeholder"><img src="images/meta6.png" alt="MetaBook 6" /></div>
+              <div class="img-placeholder"><img src="images/meta7.png" alt="MetaBook 7" /></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ PROJECT 3: FanMaker ═══ -->
+      <div class="project-bar">
+        <span>2026</span>
+        <span>PLATFORM / WEB</span>
+        <span>FanMaker</span>
+      </div>
+      <section class="project reveal" id="fanmaker">
+        <div class="project-inner">
+          <div class="project-text">
+            <h2>FanMaker</h2>
+            <p class="project-desc">AI 팬 프로듀서 플랫폼. 팬이 단순 소비자가 아니라, AI 도구로 아이돌 프로젝트(컨셉, 스토리, 비주얼, 음악 등)를 직접 프로듀싱하고, 나아가 기획사와 협업까지 연결되는 참여형 플랫폼입니다.</p>
+            <div class="project-features">
+              <div class="feature-row">
+                <span class="feature-num">01</span>
+                <div class="feature-text"><strong>AI 창작 스튜디오</strong><span>노래 리믹스, 버추얼 아이템 제작</span></div>
+              </div>
+              <div class="feature-row">
+                <span class="feature-num">02</span>
+                <div class="feature-text"><strong>아이돌 프로젝트</strong><span>신규 아이돌 프로젝트의 핵심 요소를 기획</span></div>
+              </div>
+              <div class="feature-row">
+                <span class="feature-num">03</span>
+                <div class="feature-text"><strong>글로벌 싱크</strong><span>아티스트의 콘텐츠를 세계 각국 언어로 변환</span></div>
+              </div>
+              <div class="feature-row">
+                <span class="feature-num">04</span>
+                <div class="feature-text"><strong>AI 퍼포먼스 플래너</strong><span>무대 기획 및 AI 시뮬레이션 영상 제작</span></div>
+              </div>
+            </div>
+            <div class="project-visit">
+              <a class="project-link" href="#" target="_blank">준비 중 ↗</a>
+            </div>
+          </div>
+          <div class="project-images">
+            <div class="img-placeholder-wide">[메인 이미지]</div>
+            <div class="img-row">
+              <div class="img-placeholder">[이미지 2]</div>
+              <div class="img-placeholder">[이미지 3]</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ PROJECT 4: PicStore ═══ -->
+      <div class="project-bar">
+        <span>2026</span>
+        <span>MARKETPLACE / WEB</span>
+        <span>PicStore</span>
+      </div>
+      <section class="project reveal" id="picstore">
+        <div class="project-inner">
+          <div class="project-text">
+            <h2>PicStore</h2>
+            <p class="project-desc">이미지를 업로드하고, 구매 및 다운로드할 수 있는 마켓플레이스 형태의 플랫폼입니다.</p>
+            <div class="project-features">
+              <div class="feature-row">
+                <span class="feature-num">01</span>
+                <div class="feature-text"><strong>이미지 업로드</strong><span>누구나 이미지를 등록하고 판매</span></div>
+              </div>
+              <div class="feature-row">
+                <span class="feature-num">02</span>
+                <div class="feature-text"><strong>이미지 구매 및 다운로드</strong><span>원하는 이미지를 간편하게 구매</span></div>
+              </div>
+            </div>
+            <div class="project-visit">
+              <a class="project-link" href="#" target="_blank">준비 중 ↗</a>
+            </div>
+          </div>
+          <div class="project-images">
+            <div class="img-placeholder-wide">[메인 이미지]</div>
+            <div class="img-row">
+              <div class="img-placeholder">[이미지 2]</div>
+              <div class="img-placeholder">[이미지 3]</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ═══ INFO ═══ -->
+    <section id="info">
+      <h2 class="info-about-title">About</h2>
+
+      <div class="info-layout">
+
+        <!-- 왼쪽: 프로필 영상 + 연락처 -->
+        <div class="info-left-col">
+          <div class="info-photo">
+            <video autoplay loop muted playsinline>
+              <source src="images/프로필.mov" type="video/quicktime" />
+              <source src="images/프로필.mov" type="video/mp4" />
+            </video>
+          </div>
+          <p class="info-person-name">김다은</p>
+          <div class="info-contact">
+            <div class="info-contact-row">
+              <span class="info-contact-label">생년월일</span>
+              <span>2005. 03. 29</span>
+            </div>
+            <div class="info-contact-row">
+              <span class="info-contact-label">Phone</span>
+              <span>010-8820-9742</span>
+            </div>
+            <div class="info-contact-row info-contact-last">
+              <span class="info-contact-label">Email</span>
+              <a href="mailto:daeun@ogqcorp.com" class="info-email">daeun@ogqcorp.com</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 오른쪽: 4개 섹션 2x2 그리드 -->
+        <div class="info-right-col">
+          <div class="info-grid-4">
+
+            <div class="info-section">
+              <h3 class="info-section-title">Education</h3>
+              <div class="info-row">
+                <span class="info-year">2025</span>
+                <span>숭의여자대학교 시각디자인과 졸업</span>
+              </div>
+              <div class="info-row">
+                <span class="info-year">2023</span>
+                <span>동두천외국어고등학교 졸업</span>
+              </div>
+            </div>
+
+            <div class="info-section">
+              <h3 class="info-section-title">Certificate</h3>
+              <div class="info-row">
+                <span class="info-year">2025</span>
+                <span>GTQ 1급</span>
+              </div>
+              <div class="info-row">
+                <span class="info-year">2024</span>
+                <span>자동차 운전면허 2종 보통</span>
+              </div>
+            </div>
+
+            <div class="info-section">
+              <h3 class="info-section-title">Awards</h3>
+              <div class="info-row">
+                <span class="info-year">2025</span>
+                <span>OGQ Grafolio x 숭의여대 AI Design 공모전 (대상)</span>
+              </div>
+              <div class="info-row">
+                <span class="info-year">2025</span>
+                <span>(사)한국일러스트레이션학회 국제공모전 (입상)</span>
+              </div>
+            </div>
+
+            <div class="info-section">
+              <h3 class="info-section-title">Tool</h3>
+              <div class="info-tool-grid">
+                <div class="tool-item">
+                  <span class="tool-name">Illustrator</span>
+                  <span class="tool-dots" data-level="4"></span>
+                </div>
+                <div class="tool-item">
+                  <span class="tool-name">Photoshop</span>
+                  <span class="tool-dots" data-level="4"></span>
+                </div>
+                <div class="tool-item">
+                  <span class="tool-name">Figma</span>
+                  <span class="tool-dots" data-level="4"></span>
+                </div>
+                <div class="tool-item">
+                  <span class="tool-name">Premiere Pro</span>
+                  <span class="tool-dots" data-level="3"></span>
+                </div>
+                <div class="tool-item">
+                  <span class="tool-name">Indesign</span>
+                  <span class="tool-dots" data-level="3"></span>
+                </div>
+                <div class="tool-item">
+                  <span class="tool-name">Procreate</span>
+                  <span class="tool-dots" data-level="3"></span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>© <span id="year"></span> 김다은</span>
+    <span style="letter-spacing:.02em">daeun@ogqcorp.com</span>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    /* ─── Cursor ─── */
+    const cursor = document.getElementById('cursor');
+    let mx=-100, my=-100, cx=-100, cy=-100;
+    document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
+    document.querySelectorAll('a, button, [onclick], .img-placeholder, .img-placeholder-wide, .logo').forEach(el => {
+      el.addEventListener('mouseenter', () => cursor.classList.add('hovering'));
+      el.addEventListener('mouseleave', () => cursor.classList.remove('hovering'));
+    });
+    (function animCursor() {
+      cx += (mx-cx)*0.18; cy += (my-cy)*0.18;
+      cursor.style.left = cx+'px'; cursor.style.top = cy+'px';
+      requestAnimationFrame(animCursor);
+    })();
+
+    /* ─── Hero word stagger ─── */
+    const heroEl = document.getElementById('heroText');
+    if (heroEl) {
+      heroEl.innerHTML = heroEl.innerHTML.split(/(\s+|<br\s*\/>)/).map((p,i) => {
+        if (/^\s+$/.test(p) || p.startsWith('<')) return p;
+        return `<span class="word" style="animation-delay:${i*0.04}s">${p}</span>`;
+      }).join('');
+    }
+
+    /* ─── Scroll to project ─── */
+    function scrollToProject(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (document.getElementById('info').classList.contains('active')) {
+        showWorks();
+        setTimeout(() => {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
+      } else {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    /* ─── Page transitions ─── */
+    function showInfo() {
+      document.getElementById('works').classList.add('hidden');
+      const info = document.getElementById('info');
+      info.style.display = 'block';
+      info.style.animation = 'none';
+      requestAnimationFrame(() => { info.style.animation = ''; info.classList.add('active'); });
+      window.scrollTo({ top:0, behavior:'smooth' });
+    }
+    function showWorks() {
+      document.getElementById('info').classList.remove('active');
+      document.getElementById('info').style.display = 'none';
+      const w = document.getElementById('works');
+      w.classList.remove('hidden');
+      w.style.animation = 'none';
+      requestAnimationFrame(() => { w.style.animation = ''; });
+      window.scrollTo({ top:0, behavior:'smooth' });
+    }
+
+    /* ─── Tool dots ─── */
+    document.querySelectorAll('.tool-dots').forEach(el => {
+      const level = parseInt(el.dataset.level) || 0;
+      el.style.letterSpacing = '4px';
+      el.style.fontSize = '9px';
+      el.textContent = '●'.repeat(level) + '○'.repeat(5 - level);
+    });
+
+    /* ─── Lightbox ─── */
+    function openLightbox(src) {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox').classList.add('open');
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+    document.querySelectorAll('.img-placeholder img, .img-placeholder-wide img').forEach(img => {
+      img.style.cursor = 'zoom-in';
+      img.addEventListener('click', e => { e.stopPropagation(); openLightbox(img.src); });
+    });
+
+    /* ─── Scroll reveal ─── */
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+    }, { threshold:0.06, rootMargin:'0px 0px -40px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
